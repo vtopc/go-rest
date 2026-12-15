@@ -19,6 +19,13 @@ jobs:
         with:
           go-version: 1.17
 
+      - name: Install deps (for golangci-lint)
+        run: go mod download
+
+      # TODO(vtopc): use golangci/golangci-lint-action instead:
+      - name: lint
+        run: make lint
+
       - name: Test
         run: make test
 
@@ -29,10 +36,10 @@ jobs:
           file: ./coverage.txt
           fail_ci_if_error: true
 
-  lint:
-    name: lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - name: golangci-lint
-        uses: golangci/golangci-lint-action@v2
+#  lint:
+#    name: lint
+#    runs-on: ubuntu-latest
+#    steps:
+#      - uses: actions/checkout@v2
+#      - name: golangci-lint
+#        uses: golangci/golangci-lint-action@v2
