@@ -14,7 +14,7 @@ type ReqError struct {
 	// Req HTTP request
 	Req *http.Request
 
-	// Err is either an (*APIError) or url.Error from (*http.Client).Do()
+	// Err is either an (*APIError) or *url.Error from (*http.Client).Do()
 	Err error
 }
 
