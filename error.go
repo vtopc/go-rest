@@ -72,7 +72,7 @@ func (e *APIError) Unwrap() error {
 func withoutURL(err error) error {
 	var urlErr *url.Error
 	if errors.As(err, &urlErr) {
-		return urlErr.Err
+		return withoutURL(urlErr.Err)
 	}
 
 	return err
