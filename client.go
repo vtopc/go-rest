@@ -13,6 +13,7 @@ import (
 	"github.com/vtopc/go-rest/defaults"
 )
 
+// 256kb should be enough for any API error response.
 const maxErrorBodySize = 1 << 18
 
 // HTTPClient a HTTP client
