@@ -13,7 +13,7 @@ import (
 	"github.com/vtopc/go-rest/defaults"
 )
 
-const maxErrorBodySize = 1 << 20
+const maxErrorBodySize = 1 << 18
 
 // HTTPClient a HTTP client
 type HTTPClient interface {
