@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -117,6 +118,52 @@ func TestStatusCodeFromAPIError(t *testing.T) {
 
 			// got := StatusCodeFromAPIError(err)
 			// assert.Equal(t, tt.wantStatusCode, got)
+		})
+	}
+}
+
+func TestReqError_Error(t *testing.T) {
+	tests := map[string]struct {
+		url     string
+		wrapped error
+		want    string
+	}{
+		"no_user_info": {
+			url:     "https://example.com/foo?bar=baz",
+			wrapped: errors.New("fail"),
+			want:    "request GET https://example.com/foo?bar=baz failed: fail",
+		},
+		"user_only": {
+			url:     "https://john@example.com/foo",
+			wrapped: errors.New("fail"),
+			want:    "request GET https://john@example.com/foo failed: fail",
+		},
+		"user_and_password": {
+			url:     "https://john:secret@example.com/foo",
+			wrapped: errors.New("fail"),
+			want:    "request GET https://john:xxxxx@example.com/foo failed: fail",
+		},
+		"wrapped_url_error": {
+			url: "https://john:secret@example.com/foo",
+			wrapped: &url.Error{
+				Op:  "Get",
+				URL: "https://john:***@example.com/foo",
+				Err: errors.New("connection refused"),
+			},
+			want: `request GET https://john:xxxxx@example.com/foo failed: connection refused`,
+		},
+	}
+
+	for name, tt := range tests {
+		t.Run(name, func(t *testing.T) {
+			req, err := http.NewRequest(http.MethodGet, tt.url, http.NoBody)
+			require.NoError(t, err)
+
+			err = NewReqError(req, tt.wrapped)
+
+			assert.EqualError(t, err, tt.want)
+			assert.Equal(t, tt.url, req.URL.String(), "the request must stay intact")
+			assert.ErrorIs(t, err, tt.wrapped)
 		})
 	}
 }
