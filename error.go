@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 )
@@ -31,7 +32,7 @@ func NewReqError(req *http.Request, wrappedErr error) error {
 
 // Error implements error interface
 func (e *ReqError) Error() string {
-	return fmt.Sprintf("request %s %s failed: %s", e.Req.Method, e.Req.URL, e.Err)
+	return fmt.Sprintf("request %s %s failed: %s", e.Req.Method, e.Req.URL.Redacted(), withoutURL(e.Err))
 }
 
 // Unwrap provides compatibility for Go 1.13+ error chains.
@@ -65,6 +66,16 @@ func (e *APIError) Error() string {
 // Unwrap provides compatibility for Go 1.13+ error chains.
 func (e *APIError) Unwrap() error {
 	return e.Err
+}
+
+// withoutURL drops the raw URL that net/http put into their errors.
+func withoutURL(err error) error {
+	var urlErr *url.Error
+	if errors.As(err, &urlErr) {
+		return urlErr.Err
+	}
+
+	return err
 }
 
 // TODO: uncomment or remove:

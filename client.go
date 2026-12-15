@@ -13,6 +13,8 @@ import (
 	"github.com/vtopc/go-rest/defaults"
 )
 
+const maxErrorBodySize = 1 << 20
+
 // HTTPClient a HTTP client
 type HTTPClient interface {
 	Do(req *http.Request) (*http.Response, error)
@@ -86,7 +88,7 @@ func (c *Client) do(req *http.Request, v interface{}, expectedStatusCodes ...int
 		// Non expected status code.
 
 		buf := &strings.Builder{}
-		_, err := io.Copy(buf, resp.Body)
+		_, err := io.Copy(buf, io.LimitReader(resp.Body, maxErrorBodySize))
 		if err != nil {
 			err = fmt.Errorf("failed to read API error body: %w", err)
 		} else {
