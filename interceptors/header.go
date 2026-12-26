@@ -12,6 +12,9 @@ func SetReqHeader(client *http.Client, key, value string) error {
 
 func setHeader(key, value string) ReqUpdater {
 	return func(req *http.Request) error {
+		if req.Header == nil {
+			req.Header = make(http.Header)
+		}
 		req.Header.Set(key, value)
 
 		return nil

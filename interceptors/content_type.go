@@ -16,6 +16,9 @@ func SetReqContentType(client *http.Client, v string) error {
 func setContentType(v string) ReqUpdater {
 	return func(req *http.Request) error {
 		if req.Body != nil && req.Body != http.NoBody {
+			if req.Header == nil {
+				req.Header = make(http.Header)
+			}
 			req.Header.Set(contentTypeHeaderName, v)
 		}
 
