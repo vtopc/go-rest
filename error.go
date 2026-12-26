@@ -32,11 +32,24 @@ func NewReqError(req *http.Request, wrappedErr error) error {
 
 // Error implements error interface
 func (e *ReqError) Error() string {
-	return fmt.Sprintf("request %s %s failed: %s", e.Req.Method, e.Req.URL.Redacted(), withoutURL(e.Err))
+	if e == nil {
+		return "request failed: <nil>"
+	}
+	if e.Req == nil {
+		return fmt.Sprintf("request failed: %v", withoutURL(e.Err))
+	}
+	url := "<nil>"
+	if e.Req.URL != nil {
+		url = e.Req.URL.Redacted()
+	}
+	return fmt.Sprintf("request %s %s failed: %v", e.Req.Method, url, withoutURL(e.Err))
 }
 
 // Unwrap provides compatibility for Go 1.13+ error chains.
 func (e *ReqError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
 	return e.Err
 }
 
@@ -54,22 +67,34 @@ type APIError struct {
 
 // Error implements error interface
 func (e *APIError) Error() string {
+	if e == nil {
+		return "api error"
+	}
 	codes := make([]string, 0, len(e.ExpectedStatusCodes))
 	for _, code := range e.ExpectedStatusCodes {
 		codes = append(codes, strconv.Itoa(code))
 	}
-
-	return fmt.Sprintf("wrong status code (%d not in [%s]): %s",
-		e.Resp.StatusCode, strings.Join(codes, ", "), e.Err)
+	statusCode := 0
+	if e.Resp != nil {
+		statusCode = e.Resp.StatusCode
+	}
+	return fmt.Sprintf("wrong status code (%d not in [%s]): %v",
+		statusCode, strings.Join(codes, ", "), e.Err)
 }
 
 // Unwrap provides compatibility for Go 1.13+ error chains.
 func (e *APIError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
 	return e.Err
 }
 
 // withoutURL drops the raw URL that net/http put into their errors.
 func withoutURL(err error) error {
+	if err == nil {
+		return nil
+	}
 	var urlErr *url.Error
 	if errors.As(err, &urlErr) {
 		return withoutURL(urlErr.Err)
