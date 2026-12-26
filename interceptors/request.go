@@ -40,12 +40,24 @@ type reqInterceptor struct {
 
 // RoundTrip implements http.RoundTripper
 func (i reqInterceptor) RoundTrip(req *http.Request) (*http.Response, error) {
-	// Do "before sending requests" actions here.
+	if req == nil {
+		return nil, errors.New("no request provided")
+	}
+	if i.transport == nil {
+		return nil, errors.New("no transport provided")
+	}
+	if i.fn == nil {
+		return i.transport.RoundTrip(req)
+	}
 
-	err := i.fn(req)
+	// Clone so the interceptor mutates a copy, not the caller's request.
+	// Clone deep-copies Header, so fn may safely set headers on it.
+	cloned := req.Clone(req.Context())
+
+	err := i.fn(cloned)
 	if err != nil {
 		return nil, err
 	}
 
-	return i.transport.RoundTrip(req)
+	return i.transport.RoundTrip(cloned)
 }
