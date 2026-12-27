@@ -13,8 +13,13 @@ go get github.com/vtopc/go-rest
 ```
 This will update yours go.mod file.
 
+## Linting
+
+Run `make lint` to check the code with golangci-lint. The project enables
+response body checks, formatting, import grouping and spelling checks in
+addition to the default linters.
+
 ## TODOs
-* Configure linters
 * Switch to https://github.com/json-iterator/go ? https://yalantis.com/blog/speed-up-json-encoding-decoding/
 
 [godoc-img]: https://godoc.org/github.com/vtopc/go-rest?status.svg
