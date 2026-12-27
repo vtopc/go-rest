@@ -1,0 +1,11 @@
+# Keep the standard checks enabled alongside these project-specific checks.
+linters:
+  enable:
+    - bodyclose
+    - gofmt
+    - goimports
+    - misspell
+
+linters-settings:
+  goimports:
+    local-prefixes: github.com/vtopc/go-rest

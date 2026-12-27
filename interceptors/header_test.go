@@ -34,6 +34,7 @@ func TestSetReqHeader(t *testing.T) {
 	require.NoError(t, err)
 
 	// test:
-	_, err = client.Do(req)
+	resp, err := client.Do(req)
 	require.NoError(t, err)
+	require.NoError(t, resp.Body.Close())
 }
